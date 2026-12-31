@@ -19,8 +19,14 @@ Estetica visual: Crayon Shin-chan.
 ```bash
 npm run dev      # desarrollo local → http://localhost:3000
 npm run build    # build de produccion
-npm run lint     # eslint
+npm run lint     # bun lint (rules in eslint.config.mjs)
+npm run typecheck  # bun check
 ```
+
+Lint and typecheck run on the `bun` devDependency, pinned to an exact version. It reads
+`eslint.config.mjs` and `tsconfig.json`, so rules still change there. Node runs the app and npm
+installs. `lint:eslint` and `typecheck:tsc` run the previous tools to compare results, for example
+when upgrading Bun.
 
 ## Estructura del Proyecto
 
