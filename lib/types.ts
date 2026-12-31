@@ -136,6 +136,16 @@ export type GameAction =
   | { type: 'next-emoji-round' }
   | { type: 'draw-stroke'; payload: { points: { x: number; y: number }[]; color: string; width: number } }
   | { type: 'send-phrase'; payload: { phraseIndex: number } }
+  | { type: 'translate-msg'; payload: TranslatedMessage }
+
+export interface TranslatedMessage {
+  id: number
+  sender: string
+  senderLang: Lang
+  original: string
+  translated: string
+  timestamp: number
+}
 
 export interface ChatMessage {
   senderId: string

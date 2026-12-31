@@ -7,7 +7,7 @@ import { Timer } from '@/components/ui/Timer'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Onomatopoeia } from '@/components/ui/Onomatopoeia'
-import type { TriviaData, Lang } from '@/lib/types'
+import type { TriviaData, GameAction, Lang } from '@/lib/types'
 
 interface TriviaProps {
   lang: Lang
@@ -18,7 +18,6 @@ interface TriviaProps {
 export function Trivia({ lang, roomCode, playerId }: TriviaProps) {
   const { gameState, players } = useGameStore()
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
-  const [showOnomatopoeia, setShowOnomatopoeia] = useState(false)
   const [sending, setSending] = useState(false)
   const hasSubmittedRef = useRef(false)
   const prevQuestionIndexRef = useRef(-1)
@@ -30,7 +29,7 @@ export function Trivia({ lang, roomCode, playerId }: TriviaProps) {
 
   // ─── Send Action Helper ────────────────────────────────────────────────────
   const sendAction = useCallback(
-    async (action: any) => {
+    async (action: GameAction) => {
       await fetch('/api/game', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -64,18 +63,10 @@ export function Trivia({ lang, roomCode, playerId }: TriviaProps) {
       prevQuestionIndexRef.current = triviaData.currentQuestionIndex
       setSelectedAnswer(null)
       hasSubmittedRef.current = false
-      setShowOnomatopoeia(false)
       const q = triviaData.questions[triviaData.currentQuestionIndex]
       if (q) restart(q.timerSeconds)
     }
   }, [triviaData?.currentQuestionIndex, triviaData?.phase, restart, triviaData])
-
-  // Show onomatopoeia on reveal phase
-  useEffect(() => {
-    if (triviaData?.phase === 'reveal') {
-      setShowOnomatopoeia(true)
-    }
-  }, [triviaData?.phase])
 
   // Fix race condition: if both answered but phase is still 'question', force reveal
   useEffect(() => {
@@ -300,14 +291,12 @@ export function Trivia({ lang, roomCode, playerId }: TriviaProps) {
       {/* Reveal Phase: Onomatopoeia + Explanation */}
       {isReveal && (
         <>
-          {showOnomatopoeia && (
-            <Onomatopoeia
-              text={wasCorrect ? (lang === 'es' ? '¡CORRECTO!' : '正确!') : (lang === 'es' ? '¡INCORRECTO!' : '错误!')}
-              color={wasCorrect ? 'text-shin-green' : 'text-shin-red'}
-              size="text-5xl"
-              rotation={wasCorrect ? -5 : 5}
-            />
-          )}
+          <Onomatopoeia
+            text={wasCorrect ? (lang === 'es' ? '¡CORRECTO!' : '正确!') : (lang === 'es' ? '¡INCORRECTO!' : '错误!')}
+            color={wasCorrect ? 'text-shin-green' : 'text-shin-red'}
+            size="text-5xl"
+            rotation={wasCorrect ? -5 : 5}
+          />
 
           {/* Explanation Card */}
           <Card

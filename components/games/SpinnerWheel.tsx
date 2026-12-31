@@ -38,12 +38,12 @@ export function SpinnerWheel({ players, targetAngle, isSpinning, onSpinComplete 
     }
   }, [isSpinning, targetAngle, onSpinComplete])
 
-  // Reset rotation when not spinning
-  useEffect(() => {
-    if (!isSpinning) {
-      setCurrentRotation(0)
-    }
-  }, [isSpinning])
+  // Reset the rotation when the spin ends, so the next one starts from zero
+  const [wasSpinning, setWasSpinning] = useState(isSpinning)
+  if (isSpinning !== wasSpinning) {
+    setWasSpinning(isSpinning)
+    if (!isSpinning) setCurrentRotation(0)
+  }
 
   return (
     <div className="relative w-72 h-72 mx-auto select-none">

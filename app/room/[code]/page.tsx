@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, use } from 'react'
+import { useEffect, useMemo, useState, useCallback, useSyncExternalStore, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { useGameStore } from '@/lib/store'
 import { usePusher } from '@/hooks/usePusher'
@@ -17,30 +17,42 @@ import { TruthDare } from '@/components/games/TruthDare'
 import { EmojiCharades } from '@/components/games/EmojiCharades'
 import type { Lang } from '@/lib/types'
 
+// The saved player does not change while the room is open, so there is nothing to subscribe to.
+const subscribeToNothing = () => () => {}
+
+function useSavedItem(key: string) {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => sessionStorage.getItem(key),
+    () => null
+  )
+}
+
 export default function RoomPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params)
   const router = useRouter()
   const store = useGameStore()
   const [showPhrases, setShowPhrases] = useState(false)
   const [ready, setReady] = useState(false)
-  const [playerInfo, setPlayerInfo] = useState<{
-    id: string
-    name: string
-    lang: Lang
-  } | null>(null)
+
+  const savedId = useSavedItem('gn_playerId')
+  const savedName = useSavedItem('gn_playerName')
+  const savedLang = useSavedItem('gn_playerLang')
+  const id = store.myPlayerId || savedId
+  const name = savedName || ''
+  const lang = (store.myLang || savedLang || 'es') as Lang
+  const playerInfo = useMemo(() => (id ? { id, name, lang } : null), [id, name, lang])
 
   // Phase 1: Recover player info from sessionStorage (client-only)
   useEffect(() => {
+    // Read the storage here: during hydration the values above are still empty
     const id = store.myPlayerId || sessionStorage.getItem('gn_playerId')
-    const name = sessionStorage.getItem('gn_playerName') || ''
     const lang = (store.myLang || sessionStorage.getItem('gn_playerLang') || 'es') as Lang
 
     if (!id) {
       router.push('/')
       return
     }
-
-    setPlayerInfo({ id, name, lang })
 
     if (!store.myPlayerId) {
       store.setMyPlayer(id, lang)

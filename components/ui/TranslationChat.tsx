@@ -3,16 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Button } from './Button'
 import { Input } from './Input'
-import type { Lang } from '@/lib/types'
-
-interface ChatMsg {
-  id: number
-  sender: string
-  senderLang: Lang
-  original: string
-  translated: string
-  timestamp: number
-}
+import { getPusherClient } from '@/lib/pusher'
+import type { Lang, TranslatedMessage } from '@/lib/types'
 
 interface TranslationChatProps {
   lang: Lang
@@ -22,7 +14,7 @@ interface TranslationChatProps {
 }
 
 export function TranslationChat({ lang, roomCode, playerId, playerName }: TranslationChatProps) {
-  const [messages, setMessages] = useState<ChatMsg[]>([])
+  const [messages, setMessages] = useState<TranslatedMessage[]>([])
   const [input, setInput] = useState('')
   const [translating, setTranslating] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -37,12 +29,11 @@ export function TranslationChat({ lang, roomCode, playerId, playerName }: Transl
     if (eventSourceRef.current) return
     eventSourceRef.current = true
 
-    const { getPusherClient } = require('@/lib/pusher')
     const client = getPusherClient()
     const channel = client.channel(`presence-room-${roomCode}`)
     if (!channel) return
 
-    const handler = (data: ChatMsg) => {
+    const handler = (data: TranslatedMessage) => {
       setMessages((prev) => [...prev.slice(-30), data])
     }
     channel.bind('game:translate-msg', handler)
@@ -71,7 +62,7 @@ export function TranslationChat({ lang, roomCode, playerId, playerName }: Transl
       })
       const { translated } = await translateRes.json()
 
-      const msg: ChatMsg = {
+      const msg: TranslatedMessage = {
         id: Date.now(),
         sender: playerName,
         senderLang: lang,
