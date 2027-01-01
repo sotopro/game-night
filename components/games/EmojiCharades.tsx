@@ -53,7 +53,6 @@ export function EmojiCharades({ lang, roomCode, playerId }: EmojiCharadesProps) 
   const isPrompter = data?.prompter === playerId
   const isGuesser = data?.guesser === playerId
   const prompterPlayer = players.find((p) => p.id === data?.prompter)
-  const guesserPlayer = players.find((p) => p.id === data?.guesser)
 
   const sendAction = useCallback(
     async (action: Record<string, unknown>) => {
@@ -69,11 +68,18 @@ export function EmojiCharades({ lang, roomCode, playerId }: EmojiCharadesProps) 
     [roomCode, playerId, sending]
   )
 
+  // Clear the guess on new round
+  const roundKey = phase === 'prompting' ? data?.roundStartedAt : undefined
+  const [prevRoundKey, setPrevRoundKey] = useState(roundKey)
+  if (roundKey !== prevRoundKey) {
+    setPrevRoundKey(roundKey)
+    if (roundKey !== undefined) setGuess('')
+  }
+
   // Reset timeout flag on new round
   useEffect(() => {
     if (phase === 'prompting') {
       timeoutSentRef.current = false
-      setGuess('')
     }
   }, [phase, data?.roundStartedAt])
 

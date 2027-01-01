@@ -12,7 +12,10 @@ export function useTimer({ duration, onExpire, autoStart = false }: UseTimerOpti
   const [timeRemaining, setTimeRemaining] = useState(duration)
   const [isRunning, setIsRunning] = useState(autoStart)
   const onExpireRef = useRef(onExpire)
-  onExpireRef.current = onExpire
+
+  useEffect(() => {
+    onExpireRef.current = onExpire
+  })
 
   useEffect(() => {
     if (!isRunning || timeRemaining <= 0) return

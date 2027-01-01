@@ -53,7 +53,7 @@ export function processAction(
     case 'choose-truth-dare':
       return chooseTruthDare(state, action.payload.choice)
     case 'use-pass':
-      return usePass(state, playerId)
+      return applyPass(state, playerId)
     case 'vote-completed':
       return voteCompleted(state, playerId, action.payload.completed)
     case 'next-truth-dare-round':
@@ -544,7 +544,7 @@ function chooseTruthDare(state: RoomState, choice: 'truth' | 'dare'): RoomState 
 }
 
 // ─── Truth or Dare: Use Pass ───
-function usePass(state: RoomState, playerId: string): RoomState {
+function applyPass(state: RoomState, playerId: string): RoomState {
   if (!state.gameState) return state
   const data = state.gameState.data as TruthDareData
   if (data.type !== 'truth-dare') return state

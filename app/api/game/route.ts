@@ -35,8 +35,8 @@ export async function POST(req: Request) {
   }
 
   // Handle translated messages: broadcast-only, no Redis save
-  if ((action as any).type === 'translate-msg') {
-    await pusherServer.trigger(`presence-room-${code}`, 'game:translate-msg', (action as any).payload)
+  if (action.type === 'translate-msg') {
+    await pusherServer.trigger(`presence-room-${code}`, 'game:translate-msg', action.payload)
     return NextResponse.json({ success: true })
   }
 

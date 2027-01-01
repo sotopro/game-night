@@ -48,7 +48,6 @@ export function TruthDare({ lang, roomCode, playerId }: TruthDareProps) {
   const chosenPlayer = players.find((p) => p.id === data?.chosenPlayer)
   const otherPlayer = players.find((p) => p.id !== data?.chosenPlayer)
   const myName = players.find((p) => p.id === playerId)?.name || ''
-  const myFlag = players.find((p) => p.id === playerId)?.lang === 'es' ? '🇻🇪' : '🇨🇳'
 
   const sendAction = useCallback(
     async (action: Record<string, unknown>) => {

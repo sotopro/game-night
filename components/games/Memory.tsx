@@ -5,7 +5,7 @@ import { useGameStore } from '@/lib/store'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Onomatopoeia } from '@/components/ui/Onomatopoeia'
-import type { MemoryData, MemoryCard as MemoryCardType, Lang } from '@/lib/types'
+import type { GameAction, MemoryData, MemoryCard as MemoryCardType, Lang } from '@/lib/types'
 import { memoryDeckNames, memoryDeckLabels } from '@/lib/gameData'
 
 interface MemoryProps {
@@ -25,7 +25,7 @@ export function Memory({ lang, roomCode, playerId }: MemoryProps) {
 
   // ─── Send Action Helper ────────────────────────────────────────────────────
   const sendAction = useCallback(
-    async (action: any) => {
+    async (action: GameAction) => {
       await fetch('/api/game', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -62,16 +62,17 @@ export function Memory({ lang, roomCode, playerId }: MemoryProps) {
   }, [memoryData?.flippedIndices, memoryData?.phase, memoryData?.activePlayer, memoryData?.cards, playerId, sendAction, memoryData])
 
   // ─── Detect New Match for Onomatopoeia ─────────────────────────────────────
+  const matchedPairCount = memoryData?.matchedPairIds.length ?? lastMatchedPairCount
+  if (matchedPairCount !== lastMatchedPairCount) {
+    setLastMatchedPairCount(matchedPairCount)
+    setShowMatchOnomatopoeia(matchedPairCount > lastMatchedPairCount && lastMatchedPairCount > 0)
+  }
+
   useEffect(() => {
-    if (!memoryData) return
-    const currentCount = memoryData.matchedPairIds.length
-    if (currentCount > lastMatchedPairCount && lastMatchedPairCount > 0) {
-      setShowMatchOnomatopoeia(true)
-      const timer = setTimeout(() => setShowMatchOnomatopoeia(false), 1500)
-      return () => clearTimeout(timer)
-    }
-    setLastMatchedPairCount(currentCount)
-  }, [memoryData?.matchedPairIds.length, lastMatchedPairCount, memoryData])
+    if (!showMatchOnomatopoeia) return
+    const timer = setTimeout(() => setShowMatchOnomatopoeia(false), 1500)
+    return () => clearTimeout(timer)
+  }, [showMatchOnomatopoeia, matchedPairCount])
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
   const handleSelectDeck = (deck: string) => {
@@ -215,6 +216,7 @@ export function Memory({ lang, roomCode, playerId }: MemoryProps) {
       {/* Match onomatopoeia */}
       {showMatchOnomatopoeia && (
         <Onomatopoeia
+          key={matchedPairCount}
           text={lang === 'es' ? '¡PAR!' : '配对!'}
           color="text-shin-green"
           size="text-5xl"
